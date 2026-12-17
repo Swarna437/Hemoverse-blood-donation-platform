@@ -1,0 +1,307 @@
+{
+  "info": {
+    "name": "LifeDrop API",
+    "description": "REST API for the LifeDrop blood donation platform (MySQL-backed). Import this alongside the 'LifeDrop Local' environment, run **Auth > Login** first, then everything else uses the saved token automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b7e1f7b0-1e6d-4a7a-9b0a-lifedrop-api-collection"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "donorId", "value": "1" },
+    { "key": "requestId", "value": "1" },
+    { "key": "donationId", "value": "1" },
+    { "key": "notificationId", "value": "1" },
+    { "key": "userId", "value": "2" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test Donor\",\n  \"email\": \"test.donor@example.com\",\n  \"phone\": \"+91 90000 00000\",\n  \"password\": \"Password123!\",\n  \"bloodGroup\": \"O+\",\n  \"dateOfBirth\": \"1995-01-01\",\n  \"gender\": \"Male\",\n  \"address\": \"123 Test Street\",\n  \"city\": \"Chennai\",\n  \"state\": \"Tamil Nadu\",\n  \"postalCode\": \"600001\",\n  \"willingToDonate\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Donor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.data && data.data.token) {",
+                  "  pm.collectionVariables.set('token', data.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.data && data.data.token) {",
+                  "  pm.collectionVariables.set('adminToken', data.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@lifedrop.app\",\n  \"password\": \"Password123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/me" }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+91 90000 55555\",\n  \"location\": {\n    \"city\": \"Coimbatore\"\n  },\n  \"preferences\": {\n    \"availableForDonation\": true,\n    \"smsNotifications\": true\n  }\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donors",
+      "item": [
+        {
+          "name": "Search Donors",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donors?bloodGroup=O+&city=Chennai&availableOnly=true&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["donors"],
+              "query": [
+                { "key": "bloodGroup", "value": "O+" },
+                { "key": "city", "value": "Chennai" },
+                { "key": "availableOnly", "value": "true" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Blood Group Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/donors/stats/blood-groups" }
+        },
+        {
+          "name": "Get Donor by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/donors/{{donorId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Blood Requests",
+      "item": [
+        {
+          "name": "List Blood Requests",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/blood-requests?urgency=All&bloodGroup=All&status=Open&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["blood-requests"],
+              "query": [
+                { "key": "urgency", "value": "All" },
+                { "key": "bloodGroup", "value": "All" },
+                { "key": "status", "value": "Open" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Blood Request by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/blood-requests/{{requestId}}" }
+        },
+        {
+          "name": "Create Blood Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/blood-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientName\": \"Test Patient\",\n  \"bloodGroup\": \"O-\",\n  \"units\": 2,\n  \"urgency\": \"Critical\",\n  \"hospitalName\": \"Apollo Hospital\",\n  \"hospitalAddress\": \"Greams Road\",\n  \"city\": \"Chennai\",\n  \"requiredDate\": \"2026-09-15\",\n  \"requiredTime\": \"18:00\",\n  \"contactNumber\": \"+91 90000 11111\",\n  \"additionalInfo\": \"Created from Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Respond to Blood Request",
+          "request": { "method": "POST", "url": "{{baseUrl}}/blood-requests/{{requestId}}/respond" }
+        }
+      ]
+    },
+    {
+      "name": "Donations",
+      "item": [
+        {
+          "name": "My Donation History",
+          "request": { "method": "GET", "url": "{{baseUrl}}/donations/mine" }
+        },
+        {
+          "name": "Schedule/Log a Donation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/donations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-09-20\",\n  \"hospital\": \"Apollo Hospital\",\n  \"city\": \"Chennai\",\n  \"status\": \"Scheduled\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Mark Donation Completed",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/donations/{{donationId}}/complete" }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List My Notifications",
+          "request": { "method": "GET", "url": "{{baseUrl}}/notifications" }
+        },
+        {
+          "name": "Mark One as Read",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/{{notificationId}}/read" }
+        },
+        {
+          "name": "Mark All as Read",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/read-all" }
+        },
+        {
+          "name": "Delete Notification",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/notifications/{{notificationId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+      },
+      "item": [
+        {
+          "name": "Platform Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/stats" }
+        },
+        {
+          "name": "Monthly Donations (Trend Chart)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/stats/monthly-donations" }
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "users"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verify a Donor",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/admin/users/{{userId}}/verify" }
+        },
+        {
+          "name": "Block/Unblock a User",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/admin/users/{{userId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Blocked\"\n}" }
+          }
+        },
+        {
+          "name": "Delete a User",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/users/{{userId}}" }
+        },
+        {
+          "name": "Update Blood Request Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/admin/blood-requests/{{requestId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Fulfilled\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "http://localhost:5000/health" }
+        }
+      ]
+    }
+  ]
+}
